@@ -2,7 +2,7 @@ package indexscheduling
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"regexp"
 	"strconv"
 	"strings"
@@ -21,13 +21,23 @@ const (
 type IndexScheduling struct {
 }
 
-func (c *IndexScheduling) Name() string {
+func (*IndexScheduling) Name() string {
 	return Name
 }
 
-func (c *IndexScheduling) Filter(ctx context.Context, state *framework.CycleState, pod *v1.Pod, nodeInfo *framework.NodeInfo) *framework.Status {
-	if err := compareName(pod.GetName(), nodeInfo.Node().GetName()); err != nil {
-		return framework.NewStatus(framework.Unschedulable, "Failed to schedule.", err.Error())
+func (*IndexScheduling) Filter(
+	_ context.Context,
+	_ *framework.CycleState,
+	pod *v1.Pod,
+	nodeInfo *framework.NodeInfo,
+) *framework.Status {
+	err := compareName(pod.GetName(), nodeInfo.Node().GetName())
+	if err != nil {
+		return framework.NewStatus(
+			framework.Unschedulable,
+			"Failed to schedule.",
+			err.Error(),
+		)
 	}
 
 	s := framework.NewStatus(framework.Success, "")
@@ -35,7 +45,11 @@ func (c *IndexScheduling) Filter(ctx context.Context, state *framework.CycleStat
 	return s
 }
 
-func New(ctx context.Context, obj runtime.Object, handle framework.Handle) (framework.Plugin, error) {
+func New(
+	ctx context.Context,
+	_ runtime.Object,
+	_ framework.Handle,
+) (framework.Plugin, error) {
 	s := &IndexScheduling{}
 	logger := klog.FromContext(ctx)
 
@@ -86,20 +100,20 @@ func compareName(podName string, nodeName string) error {
 
 	podNum := re.FindString(podName)
 	if podNum == "" {
-		return fmt.Errorf("pod's name does not end with number")
+		return errors.New("pod's name does not end with number")
 	}
 
 	hostName := strings.SplitN(nodeName, ".", 2)
 	nodeNum := re.FindString(hostName[0])
 	if nodeNum == "" {
-		return fmt.Errorf("node's name does not end with number")
+		return errors.New("node's name does not end with number")
 	}
 
 	podNumber, _ := strconv.ParseInt(podNum, 10, 32)
 	nodeNumer, _ := strconv.ParseInt(nodeNum, 10, 32)
 
 	if podNumber != nodeNumer {
-		return fmt.Errorf("numner does not match")
+		return errors.New("number does not match")
 	}
 
 	return nil

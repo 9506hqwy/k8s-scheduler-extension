@@ -36,9 +36,8 @@ func handler(w http.ResponseWriter, r *http.Request) {
 
 	if body, err := json.Marshal(ret); err != nil {
 		http.Error(w, "", http.StatusInternalServerError)
-		return
 	} else {
-		w.Write(body)
+		_, _ = w.Write(body)
 	}
 }
 

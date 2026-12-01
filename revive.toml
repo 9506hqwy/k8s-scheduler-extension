@@ -1,0 +1,18 @@
+enableAllRules = true
+errorCode = 1
+warningCode = 2
+
+[rule.add-constant]
+Disabled = true
+
+[rule.cognitive-complexity]
+Disabled = true
+
+[rule.exported]
+Disabled = true
+
+[rule.package-comments]
+Disabled = true
+
+[rule.redundant-import-alias]
+Disabled = true
