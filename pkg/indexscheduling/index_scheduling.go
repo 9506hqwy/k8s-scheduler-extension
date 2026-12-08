@@ -11,6 +11,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/klog/v2"
 	extenderv1 "k8s.io/kube-scheduler/extender/v1"
+	fwk "k8s.io/kube-scheduler/framework"
 	"k8s.io/kubernetes/pkg/scheduler/framework"
 )
 
@@ -30,17 +31,17 @@ func (*IndexScheduling) Filter(
 	_ *framework.CycleState,
 	pod *v1.Pod,
 	nodeInfo *framework.NodeInfo,
-) *framework.Status {
+) *fwk.Status {
 	err := compareName(pod.GetName(), nodeInfo.Node().GetName())
 	if err != nil {
-		return framework.NewStatus(
-			framework.Unschedulable,
+		return fwk.NewStatus(
+			fwk.Unschedulable,
 			"Failed to schedule.",
 			err.Error(),
 		)
 	}
 
-	s := framework.NewStatus(framework.Success, "")
+	s := fwk.NewStatus(fwk.Success, "")
 	s.SetPlugin(Name)
 	return s
 }
@@ -48,8 +49,8 @@ func (*IndexScheduling) Filter(
 func New(
 	ctx context.Context,
 	_ runtime.Object,
-	_ framework.Handle,
-) (framework.Plugin, error) {
+	_ fwk.Handle,
+) (fwk.Plugin, error) {
 	s := &IndexScheduling{}
 	logger := klog.FromContext(ctx)
 

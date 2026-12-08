@@ -7,6 +7,7 @@ import (
 	"github.com/9506hqwy/k8s-scheduler-extension/pkg/indexscheduling"
 	v1 "k8s.io/api/core/v1"
 	extenderv1 "k8s.io/kube-scheduler/extender/v1"
+	fwk "k8s.io/kube-scheduler/framework"
 	"k8s.io/kubernetes/pkg/scheduler/framework"
 )
 
@@ -27,7 +28,7 @@ func Test_FilterScheduling(t *testing.T) {
 	ni.SetNode(&n)
 
 	s := i.Filter(context.Background(), framework.NewCycleState(), &p, &ni)
-	if s.Code() != framework.Success {
+	if s.Code() != fwk.Success {
 		t.Error("Failed.", s)
 	}
 }
@@ -42,7 +43,7 @@ func Test_FilterSchedulingWithDomain(t *testing.T) {
 	ni.SetNode(&n)
 
 	s := i.Filter(context.Background(), framework.NewCycleState(), &p, &ni)
-	if s.Code() != framework.Success {
+	if s.Code() != fwk.Success {
 		t.Error("Failed.", s)
 	}
 }
@@ -57,7 +58,7 @@ func Test_FilterNoMatchName(t *testing.T) {
 	ni.SetNode(&n)
 
 	s := i.Filter(context.Background(), framework.NewCycleState(), &p, &ni)
-	if s.Code() != framework.Unschedulable {
+	if s.Code() != fwk.Unschedulable {
 		t.Error("Failed.", s)
 	}
 }
@@ -72,7 +73,7 @@ func Test_FilterPodNameNotNumber(t *testing.T) {
 	ni.SetNode(&n)
 
 	s := i.Filter(context.Background(), framework.NewCycleState(), &p, &ni)
-	if s.Code() != framework.Unschedulable {
+	if s.Code() != fwk.Unschedulable {
 		t.Error("Failed.", s)
 	}
 }
@@ -87,7 +88,7 @@ func Test_FilterNodeNameNotNumber(t *testing.T) {
 	ni.SetNode(&n)
 
 	s := i.Filter(context.Background(), framework.NewCycleState(), &p, &ni)
-	if s.Code() != framework.Unschedulable {
+	if s.Code() != fwk.Unschedulable {
 		t.Error("Failed.", s)
 	}
 }
